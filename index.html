@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CN收货仓库系统 Demo</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --soft: #f7f9fc;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --nav: #111827;
+      --nav2: #1f2937;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --green: #16a34a;
+      --yellow: #facc15;
+      --red: #dc2626;
+      --amber: #f59e0b;
+      --shadow: 0 18px 48px rgba(15, 23, 42, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .login {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) 440px;
+      background:
+        linear-gradient(120deg, rgba(15, 23, 42, .86), rgba(15, 118, 110, .55)),
+        linear-gradient(135deg, #0f172a, #1d4ed8);
+    }
+
+    .login-hero {
+      padding: 72px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    .mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #2563eb;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, .36);
+    }
+
+    .login-title {
+      max-width: 680px;
+    }
+
+    .login-title h1 {
+      margin: 0;
+      font-size: 46px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .login-title p {
+      margin: 22px 0 0;
+      color: #dbeafe;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .login-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 14px;
+      max-width: 680px;
+    }
+
+    .login-metric {
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 8px;
+      padding: 18px;
+      background: rgba(255, 255, 255, .1);
+      backdrop-filter: blur(10px);
+    }
+
+    .login-metric strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .login-metric span {
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .login-form-wrap {
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background: #f8fafc;
+    }
+
+    .login-card {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 30px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .login-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .login-card p {
+      margin: 0 0 26px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .login-field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .login-field label {
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .login-field input {
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 13px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .login-field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+    }
+
+    .login-error {
+      min-height: 22px;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .primary {
+      height: 42px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 18px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .secondary {
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: #fff;
+      color: #475569;
+      font-weight: 800;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: none;
+      grid-template-columns: 252px minmax(0, 1fr);
+    }
+
+    body.authed .login { display: none; }
+    body.authed .app { display: grid; }
+
+    .sidebar {
+      min-height: 100vh;
+      background: var(--nav);
+      color: #f8fafc;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 8px 0 28px rgba(15, 23, 42, .16);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .brand-copy strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .brand-copy span {
+      display: block;
+      margin-top: 4px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav-label {
+      padding: 0 10px 6px;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .nav-item {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: transparent;
+      color: #cbd5e1;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, .28);
+    }
+
+    .nav-item.success { color: #86efac; }
+    .nav-item.warn { color: #fde68a; }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, .08);
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px;
+      border-radius: 8px;
+      background: var(--nav2);
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(12px);
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .page-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .operator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .operator strong { color: var(--ink); }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, .12);
+    }
+
+    main {
+      padding: 28px 30px 38px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      min-height: 92px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, .06);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--soft);
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #475569;
+      padding: 0 14px;
+      font-weight: 900;
+    }
+
+    .tab.active {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.15fr) minmax(340px, .85fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .scan-flow {
+      display: grid;
+      grid-template-columns: repeat(var(--steps, 2), minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      min-height: 150px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #f8fafc);
+      position: relative;
+    }
+
+    .step h3 {
+      margin: 15px 0 8px;
+      font-size: 17px;
+    }
+
+    .step h3 b {
+      color: var(--red);
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .step-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--primary);
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 126px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .scan-input {
+      height: 56px;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 0 16px;
+      outline: none;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .1);
+    }
+
+    .empty-state {
+      min-height: 178px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+      line-height: 1.7;
+      font-weight: 800;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .info-row {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .info-row strong { color: var(--ink); }
+
+    .notice {
+      margin-top: 16px;
+      padding: 15px 18px;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 14px;
+      line-height: 1.6;
+      font-weight: 800;
+    }
+
+    .danger-note {
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr)) 112px;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 12px;
+      outline: none;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .table-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+    }
+
+    th {
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid #cbd5e1;
+      background: #e5e7eb;
+      color: #334155;
+      text-align: left;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    td {
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .badge.red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .pager {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 14px;
+      border-top: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .weigh-box {
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #f8fafc, #e5e7eb);
+      font-size: 72px;
+      line-height: 1;
+      color: #000;
+    }
+
+    .stat-lines {
+      display: grid;
+      gap: 12px;
+    }
+
+    .report-line {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) 84px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bar {
+      height: 28px;
+      border-radius: 4px;
+      background: #fef9c3;
+    }
+
+    .bar.green { background: #4ade80; }
+    .bar.yellow { background: #ffff00; }
+    .bar.orange { background: #f97316; }
+    .bar.red { background: #ef4444; }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 12px;
+    }
+
+    .zone-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 8px;
+    }
+
+    .zone-title {
+      min-height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: #3b73bd;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .slot {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #475569;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .slot strong {
+      min-width: 54px;
+      min-height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background: #3b73bd;
+      color: #fff;
+    }
+
+    .slot.alert strong { background: #dc2626; }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .file-pill {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 14px;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+    }
+
+    .mode-view { display: none; }
+    .mode-view.active { display: block; }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 88px minmax(0, 1fr); }
+      .brand-copy, .nav-label, .nav-text, .sidebar-footer { display: none; }
+      .brand { justify-content: center; padding: 4px 0 16px; }
+      .nav-item { justify-content: center; padding: 0; }
+      .workspace { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+    }
+
+    @media (max-width: 780px) {
+      .login { grid-template-columns: 1fr; }
+      .login-hero { min-height: auto; padding: 34px 24px; gap: 36px; }
+      .login-title h1 { font-size: 32px; }
+      .login-metrics { grid-template-columns: 1fr; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        min-height: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 12px;
+      }
+      .brand, .nav-label, .sidebar-footer { display: none; }
+      .nav-group { display: flex; flex-direction: row; }
+      .nav-item { min-width: 48px; }
+      .topbar { align-items: flex-start; flex-direction: column; padding: 18px; }
+      main { padding: 18px; }
+      .summary-strip, .scan-flow, .input-row, .filter-bar, .report-line {
+        grid-template-columns: 1fr;
+      }
+      .weigh-box { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login" id="loginScreen">
+    <div class="login-hero">
+      <div class="login-brand">
+        <div class="mark">CN</div>
+        <span>CN收货仓库系统</span>
+      </div>
+      <div class="login-title">
+        <h1>仓库收货、上架、过秤、出库一体化工作台</h1>
+        <p>面向扫码作业的完整 demo，覆盖货件查询、货件处理、收费过秤、货物出库、报表、退运、盘点和转运导入。</p>
+      </div>
+      <div class="login-metrics">
+        <div class="login-metric"><strong>14</strong><span>核心作业界面</span></div>
+        <div class="login-metric"><strong>COM1</strong><span>扫描设备在线</span></div>
+        <div class="login-metric"><strong>admin</strong><span>默认演示账号</span></div>
+      </div>
+    </div>
+    <div class="login-form-wrap">
+      <form class="login-card" id="loginForm">
+        <h2>用户登录</h2>
+        <p>默认用户名和密码均为 admin</p>
+        <div class="login-field">
+          <label for="username">用户名</label>
+          <input id="username" value="admin" autocomplete="username">
+        </div>
+        <div class="login-field">
+          <label for="password">密码</label>
+          <input id="password" type="password" value="admin" autocomplete="current-password">
+        </div>
+        <div class="login-error" id="loginError"></div>
+        <button class="primary" type="submit" style="width:100%;">登录系统</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark">CN</div>
+        <div class="brand-copy">
+          <strong>CN收货仓库</strong>
+          <span>Warehouse Console</span>
+        </div>
+      </div>
+      <nav class="nav-group" aria-label="入库作业">
+        <div class="nav-label">入库作业</div>
+        <button class="nav-item active" data-page="query"><span class="nav-icon">查</span><span class="nav-text">货件查询</span></button>
+        <button class="nav-item success" data-page="process"><span class="nav-icon">收</span><span class="nav-text">货件处理</span></button>
+        <button class="nav-item success" data-page="weigh"><span class="nav-icon">秤</span><span class="nav-text">收费过秤</span></button>
+        <button class="nav-item warn" data-page="outbound"><span class="nav-icon">出</span><span class="nav-text">货物出库</span></button>
+        <button class="nav-item" data-page="putaway"><span class="nav-icon">架</span><span class="nav-text">货物上架</span></button>
+        <button class="nav-item success" data-page="usps"><span class="nav-icon">US</span><span class="nav-text">USPS处理</span></button>
+      </nav>
+      <nav class="nav-group" aria-label="报表工具">
+        <div class="nav-label">报表与工具</div>
+        <button class="nav-item" data-page="daily"><span class="nav-icon">日</span><span class="nav-text">日处理报告</span></button>
+        <button class="nav-item warn" data-page="shipDaily"><span class="nav-icon">告</span><span class="nav-text">出货报告</span></button>
+        <button class="nav-item" data-page="shipReport"><span class="nav-icon">表</span><span class="nav-text">出货报表</span></button>
+        <button class="nav-item" data-page="return"><span class="nav-icon">退</span><span class="nav-text">退运处理</span></button>
+        <button class="nav-item" data-page="inventory"><span class="nav-icon">盘</span><span class="nav-text">盘点仓库</span></button>
+        <button class="nav-item success" data-page="transfer"><span class="nav-icon">导</span><span class="nav-text">货件转运导入</span></button>
+        <button class="nav-item" data-page="quick"><span class="nav-icon">快</span><span class="nav-text">快速过秤</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <strong>设备在线</strong><br>
+        COM1 已安装驱动<br>
+        当前用户：admin
+      </div>
+    </aside>
+
+    <section class="content">
+      <header class="topbar">
+        <div class="page-title">
+          <h1 id="pageTitle">货件查询</h1>
+          <p id="pageSubtitle">扫描条码后，系统自动展示货件、订单与处理状态。</p>
+        </div>
+        <div class="operator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>欢迎您：<strong>admin</strong></span>
+          <span>CN收货仓库</span>
+          <button class="secondary" id="logoutBtn" type="button">退出</button>
+        </div>
+      </header>
+      <main id="main"></main>
+    </section>
+  </div>
+
+  <script>
+    const pages = {
+      query: {
+        title: "货件查询",
+        subtitle: "支持第三方号码、YIJIE运单号码、客户订单号码和货件列表查询。",
+        render: () => `
+          ${metrics(["待查询货件", "128"], ["今日已处理", "462"], ["异常提醒", "7"], ["设备状态", "在线"])}
+          <section class="panel">
+            <div class="panel-header"><h2>查询方式</h2><span>Insert / Home / PageUp / PageDown</span></div>
+            <div class="panel-body">
+              ${tabs("queryMode", [
+                ["third", "第三方号码"], ["yijie", "YIJIE运单号码"], ["order", "客户订单号码"], ["list", "货件列表"]
+              ])}
+              ${scanPanel("third", "第三方号码查询", "Insert", ["扫描相关货件条码", "系统提示货件相关信息"], "请扫描或输入第三方号码", "第三方号码查询")}
+              ${scanPanel("yijie", "YIJIE运单号码查询", "Home", ["扫描YIJIE运单号码", "核对运单处理状态"], "请扫描或输入 YIJIE 运单号码", "YIJIE运单号码")}
+              ${scanPanel("order", "客户订单号码查询", "PageUp", ["扫描客户订单号码", "展示订单下货件"], "请扫描或输入客户订单号码", "客户订单号码")}
+              <div class="mode-view" data-panel="list">${cargoList()}</div>
+            </div>
+          </section>`
+      },
+      process: {
+        title: "货件处理",
+        subtitle: "扫描多个第三方货件条码，按系统要求完成分拣、处理和任务确认。",
+        render: () => `${metrics(["待处理", "193"], ["已处理", "462"], ["异常", "7"], ["分拣区域", "A/B/C"])}
+          ${operationPanel("货件处理", "扫描多个第三方货件条码", ["扫描多个第三方货件条码", "按要求相关信息处理"], "请连续扫描第三方货件条码", "系统会提示用户、仓位、处理方式与下一步动作。")}`
+      },
+      usps: {
+        title: "USPS货件处理",
+        subtitle: "按 EE 开头的 YIJIE 货件条码完成 USPS 专用处理。",
+        render: () => `${operationPanel("USPS货件处理", "YIJIE生成货件条码(EE开头)：", ["扫描YIJIE货件条码", "按照系统提示信息进行操作"], "请扫描 EE 开头的 YIJIE 货件条码", "USPS 货件会单独校验条码规则与出库状态。")}`
+      },
+      putaway: {
+        title: "货物上架",
+        subtitle: "查找货物位置或将货件上架到指定架号。",
+        render: () => `
+          <section class="panel">
+            <div class="panel-header"><h2>货物上架-1</h2><span>Home / Insert</span></div>
+            <div class="panel-body">
+              ${tabs("putMode", [["find", "查找货物"], ["shelf", "货物上架"]])}
+              <div class="mode-view active" data-panel="find">
+                ${shelfStatus()}
+                ${flow(["扫描多个第三方货件条码", "货件所属用户在仓库的所在位置"], 2)}
+                ${input("请扫描或输入第三方货件条码")}
+              </div>
+              <div class="mode-view" data-panel="shelf">
+                ${shelfStatus()}
+                ${flow(["扫描架子号", "扫描多个第三方货件条码", "再次扫描架子号确认"], 3)}
+                ${input("请先扫描架子号")}
+              </div>
+            </div>
+          </section>`
+      },
+      weigh: {
+        title: "收费过秤",
+        subtitle: "货件上秤后扫描出库单号并称重，按提示分拣到不同区域。",
+        render: () => `${weighPanel("收费过秤", ["货件上秤", "扫描出库单号同时称重", "按提示分拣货件到不同区域"], "上次扫描出货运单号：", "本页主要针对货件进行运费核算，记录重量，过秤后稍等一会就可以进行出货了")}`
+      },
+      outbound: {
+        title: "货物出库",
+        subtitle: "扫描 YIJIE 货件条码，检查欠款与付款状态后出库。",
+        render: () => `${operationPanel("货物出库 | 批量导入出库 | 2026/6/28 15:12:41", "YIJIE生成货件条码：", ["扫描YIJIE货件条码", "按照系统提示信息进行操作"], "请扫描 YIJIE 生成货件条码", "本页主要针对有欠款货件、是否付完的检查，扫描会有相关提示是否可出货。")}`
+      },
+      quick: {
+        title: "快速过秤",
+        subtitle: "扫描收件并快速过秤，到位后提示分拣位置。",
+        render: () => `${weighPanel("扫描收件 + 到件过秤", ["货件上秤", "扫描多个第三方货件条码", "系统提示分拣位置"], "最后扫码：", "快速过秤适合收件和称重连续作业。")}`
+      },
+      daily: {
+        title: "日处理报告",
+        subtitle: "查看 YIJIE 日报告信息、仓位清点和异常格口。",
+        render: () => `${dailyReport()}`
+      },
+      shipDaily: {
+        title: "出货报告",
+        subtitle: "查看今日出货、可处理、已处理、未处理和 EE 号统计。",
+        render: () => `${shipDaily()}`
+      },
+      shipReport: {
+        title: "出货报表",
+        subtitle: "按单号类别、状态、日期查询出货 Manifest 报表。",
+        render: () => `${shipReport()}`
+      },
+      return: {
+        title: "退运处理",
+        subtitle: "退运和拒收查询、退运确认、拒收确认。",
+        render: () => `
+          <section class="panel">
+            <div class="panel-header"><h2>货件退运</h2><span>Home / End / Insert</span></div>
+            <div class="panel-body">
+              ${tabs("returnMode", [["search", "退运和拒收查询"], ["confirm", "退运确认"], ["reject", "拒收确认"]])}
+              <div class="mode-view active" data-panel="search">${returnList()}</div>
+              <div class="mode-view" data-panel="confirm">${returnScan("退运确认", ["扫描第三方货件条码", "扫描退运专用的快递单条码"], "请扫描第三方货件条码")}</div>
+              <div class="mode-view" data-panel="reject">${returnScan("拒收确认", ["扫描第三方货件条码"], "请扫描第三方货件条码")}</div>
+            </div>
+          </section>`
+      },
+      inventory: {
+        title: "盘点仓库",
+        subtitle: "扫描多个第三方货件条码后，按要求处理相关信息。",
+        render: () => `${operationPanel("盘点仓库", "仓库盘点", ["扫描多个第三方货件条码", "按要求相关信息处理"], "请扫描盘点货件条码", "盘点过程中可快速核对货件是否在库、仓位是否一致。")}`
+      },
+      transfer: {
+        title: "货件转运导入",
+        subtitle: "货件入库自动出库批量导入，单文件建议不超过 300 件。",
+        render: () => `
+          <section class="panel">
+            <div class="panel-header"><h2>货件入库自动出库 批量导入</h2><span>导入文件下载</span></div>
+            <div class="panel-body">
+              <div class="upload-row">
+                <span class="file-pill">选择文件　未选择文件</span>
+                <button class="primary" type="button">上传</button>
+                <span class="danger-note">注：一个导入文件，单数不要超过300件</span>
+                <button class="secondary" type="button">导入文件下载</button>
+              </div>
+              <div class="notice">上传后系统将按文件内容自动生成入库和转运出库任务。</div>
+            </div>
+          </section>`
+      }
+    };
+
+    function metrics(...items) {
+      return `<section class="summary-strip">${items.map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("")}</section>`;
+    }
+
+    function tabs(group, items) {
+      return `<div class="tabs" data-tab-group="${group}">${items.map(([id, label], index) => `<button class="tab ${index === 0 ? "active" : ""}" type="button" data-view="${id}">${label}</button>`).join("")}</div>`;
+    }
+
+    function flow(labels, count) {
+      return `<div class="scan-flow" style="--steps:${count};">${labels.map((label, index) => `<div class="step"><div class="step-icon">${index + 1}</div><h3><b>STEP${index + 1}</b> ${label}</h3><p>系统根据扫码结果自动校验并提示下一步处理动作。</p></div>`).join("")}</div>`;
+    }
+
+    function input(placeholder) {
+      return `<div class="input-row"><input class="scan-input" placeholder="${placeholder}"><button class="primary" type="button">查询</button></div>`;
+    }
+
+    function scanPanel(id, title, shortcut, labels, placeholder, mode) {
+      return `<div class="mode-view ${id === "third" ? "active" : ""}" data-panel="${id}">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-header"><h2>${title}</h2><span>${shortcut}</span></div>
+            <div class="panel-body">${flow(labels, 2)}${input(placeholder)}</div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2>结果信息</h2><span>等待扫描</span></div>
+            <div class="panel-body">
+              <div class="empty-state">暂无数据<br>扫描后将在这里显示处理结果</div>
+              <div class="info-list">
+                <div class="info-row"><span>当前模式</span><strong>${mode}</strong></div>
+                <div class="info-row"><span>默认仓库</span><strong>CN收货仓库</strong></div>
+                <div class="info-row"><span>扫描设备</span><strong>COM1 在线</strong></div>
+              </div>
+              <div class="notice">查询完成后，请根据系统提示继续执行收货、上架、退运或出库操作。</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function operationPanel(title, label, labels, placeholder, note) {
+      return `<section class="panel">
+        <div class="panel-header"><h2>${title}</h2><span>扫码作业</span></div>
+        <div class="panel-body">
+          <h2 style="margin:0 0 16px;">${label}</h2>
+          ${flow(labels, labels.length)}
+          ${input(placeholder)}
+          <div class="notice">${note}</div>
+        </div>
+      </section>`;
+    }
+
+    function shelfStatus() {
+      return `<div class="metric" style="box-shadow:none; margin-bottom:18px;"><span>当前处理的架号</span><strong>待扫描架号</strong><span>第 0 个</span></div>`;
+    }
+
+    function weighPanel(title, labels, lastLabel, note) {
+      return `<section class="panel">
+        <div class="panel-header"><h2>${title}</h2><span>称重设备</span></div>
+        <div class="panel-body">
+          ${flow(labels, labels.length)}
+          <p class="danger-note">注意：您还没有安装站点所需要的驱动程序！【点击安装】</p>
+          <div class="empty-state" style="min-height:120px;">等待扫码和称重结果</div>
+          <div class="weigh-box">0.00 LB GR</div>
+          <p><button class="primary" type="button">手动输入电子秤重量[联秤时自动失效]</button>　${lastLabel}</p>
+          <p class="danger-note">${note}</p>
+        </div>
+      </section>`;
+    }
+
+    function cargoList() {
+      const rows = [
+        ["1", "2026/6/26", "TBA332307686733", "-", "2.26", "E区01架1层1格", "EYCA", "有主无任务"],
+        ["2", "2026/6/26", "SPXPHL013642606180039563", "-", ".74", "E区02架2层1格", "JNBX", "有主无任务"]
+      ];
+      return `${filterBar(["关键字", "条件", "处理方式", "货件位置", "起始日期", "结束日期"])}
+        ${table(["序号", "创建时间", "货件号码", "订单号码", "重量", "所在区域", "用户", "处理方式", "备注", "操作"], rows.map(r => [...r.slice(0, 7), `<span class="badge">${r[7]}</span>`, "-", "详情"]), "总共：1274条　页：1/637　每页记录2条")}`;
+    }
+
+    function filterBar(labels) {
+      return `<div class="filter-bar">${labels.map((label) => {
+        const useSelect = /条件|状态|处理方式|货件位置|单号类别/.test(label);
+        const dateValue = label.includes("起始") || label.includes("起飞") ? "2026/5/28" : label.includes("结束") ? "2026/6/28" : "";
+        const firstOption = label.includes("条件") ? "第三方号码" : label.includes("状态") ? "全部状态" : "请选择";
+        return `<div class="field"><label>${label}</label>${useSelect ? `<select><option>${firstOption}</option><option>全部</option></select>` : `<input value="${dateValue}">`}</div>`;
+      }).join("")}<button class="primary" type="button">查询</button></div>`;
+    }
+
+    function table(headers, rows, pager) {
+      return `<div class="table-card"><div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="pager">${pager}</div></div>`;
+    }
+
+    function returnList() {
+      const rows = [
+        ["1", "2026/6/26", "1ZW5Y1120332017976", "1ZW9344D0317267305", "UMBW", "", "退运包裹", "建立退运需求", "[下载]"],
+        ["2", "2026/6/26", "1Z036E4H0334208525", "1ZW9344D0321725123", "UMBW", "", "退运包裹", "建立退运需求", "[下载]"],
+        ["3", "2026/6/26", "1Z58333R0381319152", "1ZH0826E0339168745", "UMBW", "", "退运包裹", "建立退运需求", "[下载]"],
+        ["4", "2026/6/24", "9621091390008046769300381855625033", "9202090326935304538117", "GJAA", "", "退运包裹", "建立退运需求", "[下载]"],
+        ["5", "2026/6/24", "TBA331324942920", "1Z1237E89061525363", "UGBW", "", "退运包裹", "建立退运需求", "[下载]"]
+      ];
+      return `${filterBar(["关键字", "条件", "状态", "起始日期", "结束日期", "用户"])}
+        ${table(["序号", "创建时间", "货件号码", "专用快递单号", "用户", "描述", "类型", "状态", "下载PDF"], rows, "总共：26条　页：1/3　每页记录10条")}`;
+    }
+
+    function returnScan(title, labels, placeholder) {
+      return `<h2 style="margin:0 0 16px;">${title}</h2>${flow(labels, labels.length)}${input(placeholder)}<div class="notice">扫描后系统将校验退运或拒收状态，并生成对应确认记录。</div>`;
+    }
+
+    function shipReport() {
+      const rows = [
+        ["□", "U0003260623", "1", "2026-06-23", "", `<button class="primary" type="button">导出优惠记录</button>`],
+        ["□", "U0003260618", "3", "2026-06-17", "", `<button class="primary" type="button">导出优惠记录</button>`],
+        ["□", "M0003260610", "259", "2026-06-10", "", `<button class="primary" type="button">SYNC</button> <button class="primary" type="button">导出优惠记录</button>`],
+        ["□", "U0003260610", "6", "2026-06-09", "2026-06-11", `<button class="primary" type="button">导出优惠记录</button>`],
+        ["□", "M0003260605", "174", "2026-06-05", "2026-06-11", `<button class="primary" type="button">SYNC</button> <button class="primary" type="button">导出优惠记录</button>`]
+      ];
+      return `<section class="panel"><div class="panel-header"><h2>查询</h2><span>出货报表</span></div><div class="panel-body">${filterBar(["单号类别", "单号", "状态", "起飞日期", "结束日期", "仓库"])}${table(["", "ManifestNo", "件数", "出货日期", "起飞日期", "操作"], rows, "Current Page:1/453 Total:4525 10/Page Go 1")}</div></section>`;
+    }
+
+    function shipDaily() {
+      return `<section class="panel"><div class="panel-header"><h2>今日出货报告</h2><span>2026-06-28</span></div><div class="panel-body">
+        <div class="input-row" style="max-width:360px; margin-bottom:16px;"><input class="scan-input" style="height:42px;font-size:14px;" value="2026-06-28"><button class="primary" type="button">查询</button></div>
+        <p>今日【2026-06-28】共有应处理货件[ <b>0</b> ]件，共有未处理货件[ <b>0</b> ]件</p>
+        <div class="stat-lines">
+          ${reportLine("收件 [ 0 ]", "bar")}
+          ${reportLine("上架 0 件", "bar")}
+          ${reportLine("可处理 0 件", "bar")}
+          ${reportLine("生成的EE号 [ 0 ]件", "bar yellow")}
+          ${reportLine("未处理 [ 0 ]件", "bar green")}
+          ${reportLine("未过秤的EE号 [ 0 ]件", "bar orange")}
+          ${reportLine("全部未过秤的EE号 [ 93 ]件", "bar red")}
+        </div>
+      </div></section>`;
+    }
+
+    function reportLine(label, cls) {
+      return `<div class="report-line"><strong>${label}</strong><div class="${cls}"></div><button class="primary" type="button">展开列表</button></div>`;
+    }
+
+    function dailyReport() {
+      return `<section class="panel"><div class="panel-header"><h2>YIJIE日报告信息</h2><span class="danger-note">请将当日未处理完的货件全部上架，以方便下次货件定位清点！</span></div><div class="panel-body">
+        <div class="upload-row" style="margin-bottom:18px;"><strong>当前处理货件共有：193 个</strong><button class="primary" type="button">重新创建报告</button><span>当前报告的创建时间：2026/6/25 13:51:38（美国NYC时间）</span></div>
+        <div class="upload-row" style="margin-bottom:18px;"><strong>货架区总件数：[2346]</strong><button class="primary" type="button">打印报告</button><button class="primary" type="button">拍照清点报告</button><button class="primary" type="button">相机问题件报告</button></div>
+        <h3>A区：</h3>${zoneGrid("A", 26)}
+        <h3>B区：</h3>${zoneGrid("B", 11)}
+      </div></section>`;
+    }
+
+    function zoneGrid(prefix, count) {
+      let cards = "";
+      for (let i = 1; i <= count; i += 1) {
+        const code = `${prefix}${String(i).padStart(2, "0")}`;
+        cards += `<div class="zone-card"><div class="zone-title">${code}</div>${[1,2,3,4].map(n => `<div class="slot ${((i + n) % 5 === 0) ? "alert" : ""}"><strong>${code}${n}1</strong><span>[${(i + n) % 7 === 0 ? n : 0}] [0]</span></div>`).join("")}</div>`;
+      }
+      return `<div class="zone-grid">${cards}</div>`;
+    }
+
+    const main = document.getElementById("main");
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+
+    function setPage(id) {
+      const page = pages[id] || pages.query;
+      pageTitle.textContent = page.title;
+      pageSubtitle.textContent = page.subtitle;
+      main.innerHTML = page.render();
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.page === id));
+      bindTabs();
+      const firstInput = main.querySelector("input");
+      if (firstInput) firstInput.focus();
+    }
+
+    function bindTabs() {
+      main.querySelectorAll(".tabs").forEach(group => {
+        group.querySelectorAll(".tab").forEach(button => {
+          button.addEventListener("click", () => {
+            const target = button.dataset.view;
+            group.querySelectorAll(".tab").forEach(item => item.classList.toggle("active", item === button));
+            const scope = group.parentElement;
+            scope.querySelectorAll(".mode-view").forEach(panel => panel.classList.toggle("active", panel.dataset.panel === target));
+            const inputEl = scope.querySelector(`.mode-view[data-panel="${target}"] input`);
+            if (inputEl) inputEl.focus();
+          });
+        });
+      });
+    }
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+      button.addEventListener("click", () => setPage(button.dataset.page));
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      document.body.classList.remove("authed");
+      document.getElementById("password").value = "admin";
+      document.getElementById("username").focus();
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      if (username === "admin" && password === "admin") {
+        document.getElementById("loginError").textContent = "";
+        document.body.classList.add("authed");
+        setPage("query");
+      } else {
+        document.getElementById("loginError").textContent = "用户名或密码错误";
+      }
+    });
+  </script>
+</body>
+</html>
